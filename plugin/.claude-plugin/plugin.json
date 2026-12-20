@@ -1,0 +1,9 @@
+{
+  "name": "freelance-steward",
+  "version": "0.1.0",
+  "description": "Runs a freelance side gig: platform onboarding with step-by-step checklists, one portfolio for every platform, a scheduled gig radar with quoted scoring, an inbound watcher and proposal drafting. Never applies, bids or spends for you.",
+  "license": "MIT",
+  "author": {
+    "name": "Michael Syvovol"
+  }
+}

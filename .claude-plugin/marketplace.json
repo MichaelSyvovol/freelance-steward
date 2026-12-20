@@ -1,0 +1,16 @@
+{
+  "name": "freelance-steward-local",
+  "owner": {
+    "name": "Michael Syvovol"
+  },
+  "metadata": {
+    "description": "freelance-steward: freelance side-gig onboarding, gig radar and proposal drafting for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "freelance-steward",
+      "source": "./plugin",
+      "description": "Runs a freelance side gig: platform onboarding with step-by-step checklists, one portfolio for every platform, a scheduled gig radar with quoted scoring, an inbound watcher and proposal drafting. Never applies, bids or spends for you."
+    }
+  ]
+}
