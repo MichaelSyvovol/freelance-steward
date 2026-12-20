@@ -24,7 +24,7 @@ Cover idea: <one line describing the image>
 
 1. Ask the user for 3-6 projects, at least two in the first focus area. Their own products, open-source work and past client work all count; client work needs the client's permission to show.
 2. Order the set by focus order: the first focus area first, the last one last and at most one item.
-3. Draft, then run `python "${CLAUDE_PLUGIN_ROOT}/scripts/gig.py" bio-check <file>` on each write-up and show the set. Invent nothing: no metrics, clients or dates the user did not give.
+3. Draft, then run `python "${CLAUDE_PLUGIN_ROOT}/scripts/gig.py" proposal-check <file>` on each write-up (no placeholders or contact details; a write-up is about one project, so there is no focus-order rule) and show the set. Invent nothing: no metrics, clients or dates the user did not give.
 
 ## Cover images (optional)
 

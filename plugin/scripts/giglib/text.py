@@ -1,12 +1,20 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
-PLACEHOLDER = re.compile(r"\[[^\]\n]{1,40}\]|\{[^}\n]{1,40}\}|<[A-Za-z _-]{2,30}>|\bTODO\b|\bTBD\b|\bXXX\b|\blorem ipsum\b",
-                         re.IGNORECASE)
-CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\+?\d[\d\s().-]{8,}\d|t\.me/|wa\.me/|\btelegram\b|\bwhatsapp\b|\bskype\b",
+PLACEHOLDER = re.compile(r"\[[^\]\n]{1,40}\](?!\()|\{[^}\n]{1,40}\}|<[A-Za-z0-9 _-]{2,30}>|\bTODO\b|\bTBD\b|\bFIXME\b"
+                         r"|\bXXX\b|\blorem ipsum\b", re.IGNORECASE)
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\w+\s*[\[(]\s*at\s*[\])]\s*\w+|mailto:|t\.me/|telegram\.me/|tg://|wa\.me/"
+                     r"|linkedin\.com/in/|calendly\.com/|\btelegram\b|\bwhatsapp\b|\bskype\b|\bdiscord\b",
                      re.IGNORECASE)
+PHONE = re.compile(r"\+?\d[\d\s().\u2010-\u2015-]{7,}\d")
 MAX_PROPOSAL = 5000
+
+
+def normalize(text: str) -> str:
+    """NFKC, with zero-width and other invisible format characters removed, so they cannot hide a contact."""
+    return "".join(ch for ch in unicodedata.normalize("NFKC", text) if unicodedata.category(ch) != "Cf")
 
 
 def _positions(text: str, skills: list) -> list:
@@ -22,11 +30,15 @@ def _positions(text: str, skills: list) -> list:
 
 
 def focus_problems(text: str, skills: list) -> list[str]:
-    """Focus areas must first appear in config order, and the last one stays out of the opening sentence."""
+    """Profile-level text (headline, bio, overview, note): the first focus area appears and leads, the others follow
+    in config order, and the last one stays out of the opening sentence."""
+    text = normalize(text)
     problems = []
     found = _positions(text, skills)
     order = [i for _, i in found]
-    if order and order != sorted(order):
+    if 0 not in order:
+        problems.append(f"{skills[0]['name']} is missing; profile text leads with it")
+    elif order != sorted(order):
         names = [skills[i]["name"] for i in order]
         problems.append("focus order is " + " > ".join(names) + "; lead with " + skills[0]["name"]
                         + " and keep the configured order")
@@ -38,14 +50,16 @@ def focus_problems(text: str, skills: list) -> list[str]:
     return problems
 
 
-def proposal_problems(text: str, skills: list) -> list[str]:
-    problems = []
+def proposal_problems(text: str) -> list[str]:
+    """Proposals, cover letters and portfolio write-ups are tailored to one job or project, so there is no
+    focus-order rule here: only what must never reach a client."""
+    text = normalize(text)
     if not text.strip():
-        return ["proposal is empty"]
-    for m in PLACEHOLDER.finditer(text):
-        problems.append(f"placeholder left: {m.group(0)!r}")
-    for m in CONTACT.finditer(text):
-        problems.append(f"contact detail {m.group(0).strip()!r}: platforms forbid off-platform contact before a contract")
+        return ["text is empty"]
     if len(text) > MAX_PROPOSAL:
-        problems.append(f"{len(text)} characters; keep it under {MAX_PROPOSAL}")
-    return problems + focus_problems(text, skills)
+        return [f"{len(text)} characters; keep it under {MAX_PROPOSAL}"]
+    problems = [f"placeholder left: {m.group(0)!r}" for m in PLACEHOLDER.finditer(text)]
+    contacts = [m.group(0).strip() for m in CONTACT.finditer(text)]
+    contacts += [m.group(0).strip() for m in PHONE.finditer(text) if sum(ch.isdigit() for ch in m.group(0)) >= 10]
+    problems += [f"contact detail {c!r}: platforms forbid off-platform contact before a contract" for c in contacts]
+    return problems

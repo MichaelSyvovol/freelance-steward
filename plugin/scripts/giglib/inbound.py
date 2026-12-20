@@ -2,23 +2,40 @@ from __future__ import annotations
 
 import hashlib
 import json
-from email.utils import parseaddr
+import re
+import sys
+from datetime import datetime
+from email.utils import getaddresses
 from pathlib import Path
 
-from . import config
+from . import config, radar
 
 KINDS = ("status", "client", "recruiter", "other")  # status mail (accepted, verified, next screening step) first
 CHANNELS = ("mail", "platform")
 FIELDS = {"platform", "channel", "sender", "kind", "received", "summary", "next_step", "deadline", "url"}
 MAX_SUMMARY = 300
+MAX_FIELD = 200
+_LOCAL = re.compile(r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]{1,64}")
+_DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
 
 
 def sender_ok(sender: str, platform_id: str) -> bool:
-    """The address's own domain is a platform domain or its subdomain; display names and lookalikes do not count."""
-    addr = parseaddr(sender)[1].lower()
-    if addr.count("@") != 1:
+    """Exactly one plain address whose own domain is a platform domain or its subdomain.
+
+    Display names, extra addresses, control characters and malformed domains never pass.
+    """
+    if not isinstance(sender, str) or any(ord(ch) < 32 or ord(ch) == 127 for ch in sender):
         return False
-    domain = addr.rsplit("@", 1)[1].rstrip(".")
+    pairs = getaddresses([sender])
+    if len(pairs) != 1:
+        return False
+    name, addr = pairs[0]
+    if "@" in name or addr.count("@") != 1:
+        return False
+    local, domain = addr.rsplit("@", 1)
+    domain = domain.lower()
+    if not _LOCAL.fullmatch(local) or not _DOMAIN.fullmatch(domain):
+        return False
     return any(domain == d or domain.endswith("." + d) for d in config.platform(platform_id)["domains"])
 
 
@@ -44,8 +61,17 @@ def validate(item: dict) -> list[str]:
         errors.append("summary: the extracted facts in one or two sentences")
     elif len(summary) > MAX_SUMMARY:
         errors.append(f"summary: at most {MAX_SUMMARY} characters of facts, not the message body")
-    if not isinstance(item.get("received"), str) or not item["received"].strip():
-        errors.append("received: ISO date or time")
+    try:
+        datetime.fromisoformat(item.get("received"))
+    except (TypeError, ValueError):
+        errors.append("received: ISO date or time, such as 2026-12-20 or 2026-12-20T09:00")
+    for k in ("sender", "next_step", "deadline", "url"):
+        v = item.get(k)
+        if v is not None and (not isinstance(v, str) or len(v) > MAX_FIELD):
+            errors.append(f"{k}: text of at most {MAX_FIELD} characters")
+    url = item.get("url")
+    if isinstance(url, str) and url and not radar.url_ok(url, item["platform"]):
+        errors.append(f"url must be https on a {item['platform']} domain; do not log links to other sites")
     return errors
 
 
@@ -62,7 +88,19 @@ def load(root: Path) -> list[dict]:
     path = log_path(root)
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    items = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            item = json.loads(line)
+        except ValueError:
+            item = None
+        if isinstance(item, dict):
+            items.append(item)
+        else:
+            print(f"warning: skipped unreadable line {n} in {path}", file=sys.stderr)
+    return items
 
 
 def add(root: Path, item: dict) -> tuple[bool, str]:

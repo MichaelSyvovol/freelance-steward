@@ -74,6 +74,7 @@ def load(root: Path) -> dict:
     cfg.setdefault("weights", dict(DEFAULT_WEIGHTS))
     cfg.setdefault("hard_skip_hours", 30)
     cfg.setdefault("certs_held", [])
+    cfg.setdefault("region_aliases", [])
     cfg.setdefault("style_file", "")
     cfg.setdefault("inbound_times", [])
     return cfg
@@ -123,6 +124,8 @@ def validate(cfg: dict) -> list[str]:
             isinstance(w, (int, float)) and not isinstance(w, bool) and w >= 0 for w in weights.values()) \
             or not sum(weights.values()):
         errors.append(f"weights: non-negative numbers for exactly {', '.join(DEFAULT_WEIGHTS)}")
-    if not isinstance(cfg.get("certs_held"), list):
-        errors.append("certs_held: a list")
+    for key in ("certs_held", "region_aliases"):
+        v = cfg.get(key, [])
+        if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+            errors.append(f"{key}: a list of strings")
     return errors

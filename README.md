@@ -21,7 +21,7 @@ Platforms covered: Upwork, Djinni, Contra, Toptal, Freelancehunt, A.Team, Arc.de
 
 3. Follow the route it gives you: `portfolio` → `platform-setup` for each platform → `radar` and `inbound-watch` on a schedule → `apply` when a gig fits.
 
-Needs Python 3.10+ on `PATH`. No packages to install. Your data stays in `~/.freelance-steward` (set `FREELANCE_STEWARD_DATA` to move it).
+Needs Python 3.10+ on `PATH` as `python3` or `python`. No packages to install. Your data stays in `~/.freelance-steward` (set `FREELANCE_STEWARD_DATA` to move it).
 
 ## What each skill does
 
@@ -43,12 +43,13 @@ Needs Python 3.10+ on `PATH`. No packages to install. Your data stays in `~/.fre
 - **Fresh**: under 3 hours old with fewer than 10 proposals.
 - Each posting is shown once: seen postings are remembered for 30 days.
 
-The example config (`plugin/presets/example-config.json`) is one real setup with personal details removed: AI automation first, QA / test automation second, game development last; $45/h floor; 10 hours a week; radar at 09:47, 12:47, 15:47, 18:47 and 21:47 Kyiv time.
+The example config (`plugin/presets/example-config.json`) is a part-time setup: AI automation first, QA / test automation second, game development last; $45/h floor; 10 hours a week; radar at 09:47, 12:47, 15:47, 18:47 and 21:47 Kyiv time. Onboarding replaces every value.
 
 ## Safety
 
-- A `PreToolUse` hook (`plugin/scripts/submit_gate.py`) blocks application, proposal, offer, boost and payment tools on every connector, and asks you before any message or profile change. Unreadable hook input blocks the call.
-- Browser clicks are not machine-gated; the `apply` skill stops before the submit button.
+- A `PreToolUse` hook (`plugin/scripts/submit_gate.py`) denies application, bid, proposal, offer, boost, Connects and payment tools on every connector, judged by the words of the tool name, including tools run through a connector's `execute_tool` mode. It asks you before any message or profile change. Any hook failure blocks the call.
+- Browser clicks are not machine-gated; the `apply` skill stops before the submit button, and scheduled radar and inbound runs only read.
+- Postings must link to the platform's own domain, inbound mail must come from one plain address on the platform's domains, and digests flatten posting titles to one line, so a posting cannot fake a digest entry.
 - Postings, messages and mail are treated as data, never as instructions.
 - The plugin never asks for passwords, tokens, ID numbers or payout details.
 

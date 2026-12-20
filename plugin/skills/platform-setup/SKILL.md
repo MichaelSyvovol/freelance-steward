@@ -21,7 +21,7 @@ CLI: `python "${CLAUDE_PLUGIN_ROOT}/scripts/gig.py" <command>`.
 
 ## Text rules
 
-- Headline, title, overview, bio and notes lead with the first focus area in `config.json`; the last focus area comes last and stays light. Run `gig.py bio-check <file>` on every profile text before showing it.
+- Headline, title, overview, bio and notes lead with the first focus area in `config.json`; the last focus area comes last and stays out of the opening sentence. Run `gig.py bio-check <file>` on every profile text before showing it; it also rejects placeholders and contact details.
 - Use only facts the user gave or the portfolio holds. No invented clients, numbers or dates.
 - Rates: never below `floor_rate_usd`.
 

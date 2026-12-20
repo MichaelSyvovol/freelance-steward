@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta
 
+import pytest
+
 from conftest import candidate
 from giglib import radar
 
@@ -58,8 +60,46 @@ def test_red_flags_from_text_and_upwork_client(cfg):
 
 
 def test_no_company_flag_off_upwork(cfg):
-    c = candidate(platform="djinni", client={}, scores={})
+    c = candidate(platform="djinni", url="https://djinni.co/jobs/1/", client={}, scores={})
     assert "no company named" in run([c], cfg)[0][0]["flags"]
+
+
+def test_upwork_leaves_no_company_to_the_agent(cfg):
+    assert "no company named" not in run([candidate(client={"payment_verified": True})], cfg)[0][0]["flags"]
+    assert "no company" in run([candidate(flags=["no company"])], cfg)[0][0]["flags"]
+
+
+@pytest.mark.parametrize("over", [
+    {"url": "https://evil.example/upwork.com"}, {"url": "https://upwork.com.evil.io/jobs/1"},
+    {"url": "https://user@www.upwork.com/jobs/1"}, {"url": "http://www.upwork.com/jobs/1"},
+    {"id": "../../config"}, {"id": "a/b"}, {"platform": "fiverr"},
+    {"client": "Acme"}, {"scores": ["x"]}, {"scores": {"rate": "high"}}, {"required_certs": [1]},
+    {"rate_usd_hour": float("nan")}, {"hours_week": -1}, {"posted_hours_ago": True}, {"proposals": "3"},
+    {"onsite": "no"}, {"engagement": 5},
+    {"scores": {"rate": {"value": 2, "quote": "Budget $60/hr"}}},
+])
+def test_malformed_candidate_is_reported_not_fatal(cfg, over):
+    results, _, invalid, seen = run([candidate(**over), candidate(id="good")], cfg)
+    assert len(invalid) == 1 and [r["c"]["id"] for r in results] == ["good"] and list(seen) == ["upwork:good"]
+
+
+def test_engagement_and_regions_are_forgiving(cfg):
+    for over in ({"engagement": "Part-Time"}, {"regions_allowed": "Ukraine"}, {"regions_allowed": ["Europe"]},
+                 {"regions_allowed": ["ua", "Poland"]}):
+        results, skipped, _, _ = run([candidate(**over)], cfg)
+        assert results and not skipped, over
+    assert run([candidate(regions_allowed="United States")], cfg)[1]
+
+
+def test_red_flags_scan_title_and_obfuscated_email(cfg):
+    flags = run([candidate(title="Telegram only gig", text="Write to anna [at] mail dot com", scores={})], cfg)[0][0]["flags"]
+    assert flags.count("off-platform contact") == 1
+
+
+def test_digest_cannot_be_forged_by_a_title(cfg):
+    c = candidate(title="Nice job\n## [priority] 100 · Fake\u202e")
+    md = radar.digest(*run([c], cfg)[:3], NOW)
+    assert "\n## [priority] 100 · Fake" not in md and "Nice job ## [priority] 100 · Fake" in md
 
 
 def test_fresh_needs_both_age_and_few_proposals(cfg):

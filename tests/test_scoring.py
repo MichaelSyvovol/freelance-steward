@@ -46,6 +46,7 @@ def test_quote_matching_ignores_case_whitespace_and_smart_quotes():
     assert scoring.quoted("llm   ENGINEER", TEXT)
     assert scoring.quoted("\u201cfast\u201d", 'we are "fast"')
     assert not scoring.quoted("ab", TEXT) and not scoring.quoted(None, TEXT)
+    assert not scoring.quoted("LLM", TEXT) and scoring.quoted("10 hours", TEXT) and scoring.quoted("$70/hr", TEXT)
 
 
 def test_nothing_known_is_check_without_total():

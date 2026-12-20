@@ -5,8 +5,8 @@ freelance-steward: a Claude Code plugin for running a freelance side gig: platfo
 - Python only, standard library only, 3.10+. CLI: `python plugin/scripts/gig.py <command>`. Tests: `python -m pytest tests -q` from the repo root.
 - Layout: the plugin runtime (manifest, hooks, scripts, skills, platform data, presets) lives in `plugin/`; the root marketplace points at it with `"source": "./plugin"`. CI, tests, docs and release tooling stay at the root.
 - `plugin/data/platforms.json` is the single source for platform order, domains, checklist steps and radar modes. A new platform needs a step list there and `plugin/skills/platform-setup/references/<id>.md`; tests enforce both.
-- Never weaken `plugin/scripts/submit_gate.py`: no allow-lists, overrides or approval tokens for apply, bid, offer, boost or payment tools (`docs/adr/0002-the-user-submits.md`). New platform tools that submit go on its deny list with a test.
-- Generated profile, bio and pitch text follows the user's focus order from `config.json`: first area leads, last area last and light. The example config leads with AI automation, then QA / test automation, with game development last.
+- Never weaken `plugin/scripts/submit_gate.py`: no allow-lists, overrides or approval tokens for apply, bid, offer, boost or payment tools (`docs/adr/0002-the-user-submits.md`). When a connector adds tools, add their real names to `tests/test_gate.py` with the expected verdict.
+- Generated profile, bio and pitch text follows the user's focus order from `config.json`: first area leads, last area last and light (`gig.py bio-check`). Proposals and portfolio write-ups are tailored to one job or project and get only `gig.py proposal-check`. The example config leads with AI automation, then QA / test automation, with game development last.
 - No personal data, tokens, contact details or real job postings in the repo. Fixtures are invented. The example config has no name or contacts. User data lives in `~/.freelance-steward` (or `FREELANCE_STEWARD_DATA`).
 - A new dependency or another language needs the owner's approval first.
 - Everything agent-facing is written in English.

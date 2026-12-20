@@ -69,9 +69,10 @@ def cmd_radar(a, root):
     results, skipped, invalid, seen = radar.run(candidates, cfg, config.read_json(seen_path, {}), now)
     report = radar.digest(results, skipped, invalid, now)
     if not a.dry_run:
-        config.write_atomic(seen_path, json.dumps(seen, indent=1, sort_keys=True) + "\n")
-        out = root / "digests" / f"{now:%Y-%m-%d-%H%M}.md"
+        # The digest first: a posting is marked seen only once it is in a digest the user can read.
+        out = root / "digests" / f"{now:%Y-%m-%d-%H%M%S}.md"
         config.write_atomic(out, report + "\n")
+        config.write_atomic(seen_path, json.dumps(seen, indent=1, sort_keys=True) + "\n")
         print(f"digest: {out}\n")
     print(report)
 
@@ -91,8 +92,8 @@ def cmd_inbound(a, root):
         print(f"{added} new item(s) in {inbound.log_path(root)}")
     else:
         for i in inbound.ordered(inbound.load(root))[: a.limit]:
-            extra = "".join(f" · {k}: {i[k]}" for k in ("next_step", "deadline") if i.get(k))
-            print(f"[{i['kind']}] {i['received']} {i['platform']}: {i['summary']}{extra}")
+            extra = "".join(f" · {k}: {radar.clean(i[k])}" for k in ("next_step", "deadline", "url") if i.get(k))
+            print(f"[{i['kind']}] {i['received']} {i['platform']}: {radar.clean(i['summary'])}{extra}")
 
 
 def _text_check(a, root, fn):
@@ -138,8 +139,9 @@ def main(argv=None) -> int:
     i.add_argument("action", choices=("add", "list"))
     i.add_argument("--in", dest="input", help="JSON object or list (for add)")
     i.add_argument("--limit", type=int, default=20)
-    for name in ("proposal-check", "bio-check"):
-        sub.add_parser(name, help=f"lint a {name.split('-')[0]} text file").add_argument("file")
+    sub.add_parser("proposal-check", help="lint a proposal or portfolio write-up: placeholders, contact details"
+                   ).add_argument("file")
+    sub.add_parser("bio-check", help="lint profile text: focus order plus the proposal checks").add_argument("file")
     sub.add_parser("schedule", help="print the radar and inbound schedules as cron lines")
     a = p.parse_args(argv)
     if a.cmd == "inbound" and a.action == "add" and not a.input:
@@ -148,8 +150,9 @@ def main(argv=None) -> int:
     handlers = {"init": cmd_init, "check": cmd_check, "platforms": cmd_platforms, "status": cmd_status,
                 "guide": cmd_guide, "step": cmd_step, "radar": cmd_radar, "inbound": cmd_inbound,
                 "schedule": cmd_schedule,
-                "proposal-check": lambda a, r: _text_check(a, r, text.proposal_problems),
-                "bio-check": lambda a, r: _text_check(a, r, lambda t, sk: text.focus_problems(t, sk))}
+                "proposal-check": lambda a, r: _text_check(a, r, lambda t, sk: text.proposal_problems(t)),
+                "bio-check": lambda a, r: _text_check(
+                    a, r, lambda t, sk: text.focus_problems(t, sk) + text.proposal_problems(t))}
     try:
         return handlers[a.cmd](a, root) or 0
     except (FileNotFoundError, FileExistsError, ValueError) as e:

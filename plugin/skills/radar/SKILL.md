@@ -5,9 +5,9 @@ description: Use when the user asks to find freelance gigs, check for new part-t
 
 # Gig radar
 
-Searches the enabled platforms, scores every new posting 0-100 with a verbatim quote per criterion, and writes a digest. It never applies, bids, messages or spends Connects; the submit-gate hook blocks those tools anyway.
+Searches the enabled platforms, scores every new posting 0-100 with a verbatim quote per criterion, and writes a digest. It never applies, bids, messages or spends Connects. The submit-gate hook denies those connector tools; in the browser the radar only reads, so it never clicks a button that changes anything.
 
-CLI: `python "${CLAUDE_PLUGIN_ROOT}/scripts/gig.py" <command>`. Needs a valid config (`gig.py check`).
+CLI: `python "${CLAUDE_PLUGIN_ROOT}/scripts/gig.py" <command>` (use `python3` where `python` is missing). Needs a valid config (`gig.py check`).
 
 ## One run
 
@@ -34,11 +34,13 @@ CLI: `python "${CLAUDE_PLUGIN_ROOT}/scripts/gig.py" <command>`. Needs a valid co
 - Under 70 % of the weight known: the band is capped at `check`.
 - Bands: 90 priority, 80 strong, 70 check, 60 reserve, below 60 skip.
 - Hard skips: `hard_skip_hours` or more per week, onsite, a region list without the user's region, an hourly rate below the floor, a required certificate the user lacks, an engagement type outside the configured list.
-- Red flags (shown, not skipped): deposit or fee asked, off-platform contact, unrealistic rate, no company named; on Upwork: payment not verified, zero spend, rating below 4.
+- Region lists count `region` and `region_aliases` from the config (for example Ukraine, UA, Europe, EMEA).
+- Red flags (shown, not skipped): deposit or fee asked, off-platform contact (detected in title and text), unrealistic rate, no company named; on Upwork: payment not verified, zero spend, rating below 4. Upwork clients rarely name a company, so there add `no company` to `flags` yourself only when it matters.
+- Malformed candidates are listed as invalid and do not stop the run; the url must be https on the platform's own domain.
 - Fresh: posted under 3 hours ago with fewer than 10 proposals. Fresh priority items are worth the user's attention first.
 
 ## Scheduling
 
 1. `gig.py schedule` prints the cron lines from `radar_times` and `inbound_times` in the user's timezone (example: `47 9,12,15,18,21 * * *` in Europe/Kyiv).
 2. Show them and ask: "Create these scheduled tasks? They keep running until you remove them." Only after a yes, create them with the scheduled-task feature available in this app (the desktop app's scheduled tasks, or `/schedule` for cloud runs), with the prompt `/freelance-steward:radar` (and `/freelance-steward:inbound-watch` for the inbound times).
-3. A scheduled run that needs a sign-in or hits a CAPTCHA stops and reports it; it never signs in or solves challenges.
+3. A scheduled run only reads: searches, job pages and the digest. It types only into search boxes, never clicks a button that saves, sends, applies or pays, and stops and reports when a page needs a sign-in or shows a CAPTCHA.

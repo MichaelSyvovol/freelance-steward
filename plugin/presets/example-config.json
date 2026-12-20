@@ -10,6 +10,7 @@
   "hard_skip_hours": 30,
   "engagement": ["part-time", "fixed", "hourly", "audit"],
   "region": "Ukraine",
+  "region_aliases": ["UA", "Europe", "Eastern Europe", "EMEA"],
   "certs_held": [],
   "timezone": "Europe/Kyiv",
   "radar_times": ["09:47", "12:47", "15:47", "18:47", "21:47"],

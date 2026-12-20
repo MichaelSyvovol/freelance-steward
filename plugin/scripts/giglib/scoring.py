@@ -22,7 +22,11 @@ def _norm(s: str) -> str:
 
 
 def quoted(quote, text: str) -> bool:
-    return isinstance(quote, str) and len(quote.strip()) >= 3 and _norm(quote) in _norm(text)
+    """A real quote: two or more words or six or more characters, found in the posting (so "the" proves nothing)."""
+    if not isinstance(quote, str):
+        return False
+    q = _norm(quote)
+    return (len(q.split()) >= 2 or len(q) >= 6) and q in _norm(text)
 
 
 def score(scores: Mapping[str, object], weights: Mapping[str, float], text: str) -> Score:
