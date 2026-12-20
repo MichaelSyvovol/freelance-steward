@@ -1,5 +1,7 @@
 # freelance-steward
 
+![freelance-steward banner](assets/github-social-preview.jpg)
+
 A Claude Code plugin that runs a freelance side gig with you: it walks you through registering on the freelance platforms, builds one portfolio you reuse everywhere, watches for gigs on a schedule, keeps an eye on platform mail, and drafts proposals. **It never applies, bids, spends Connects or pays: you press submit.**
 
 Platforms covered: Upwork, Djinni, Contra, Toptal, Freelancehunt, A.Team, Arc.dev.
