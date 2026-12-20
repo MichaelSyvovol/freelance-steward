@@ -1,0 +1,131 @@
+{
+  "you_only": [
+    "Passwords and sign-in codes",
+    "Accepting terms, agreements and consent banners",
+    "Creating accounts",
+    "ID verification and payout methods",
+    "Submitting applications, proposals and bids, and buying Connects or paid plans"
+  ],
+  "platforms": [
+    {
+      "id": "upwork",
+      "name": "Upwork",
+      "url": "https://www.upwork.com",
+      "domains": ["upwork.com"],
+      "radar": "connector-or-browser",
+      "steps": [
+        {"id": "account", "who": "you", "text": "Create the freelancer account, set the password and accept the terms."},
+        {"id": "profile", "who": "agent", "text": "Fill title and overview in your focus order (first focus area leads), skills, hourly rate at or above your floor, employment history and languages."},
+        {"id": "portfolio", "who": "agent", "text": "Add 3-5 portfolio items from your shared portfolio set, each with a cover image."},
+        {"id": "verify", "who": "you", "text": "Complete identity verification and add a payout method when Upwork asks."},
+        {"id": "availability", "who": "agent", "text": "Set the availability badge and hours per week to match max_hours_week."},
+        {"id": "catalog", "who": "agent", "text": "Draft 1-2 Project Catalog offers (fixed-price packages) from your first focus area; you review and publish them."},
+        {"id": "saved-searches", "who": "agent", "text": "Create one saved search per focus area (hourly or fixed, payment verified, your experience level)."},
+        {"id": "alerts", "who": "you", "text": "Decide on push alerts: alerts for saved searches need the paid Freelancer Plus plan. The radar works without them."},
+        {"id": "connects", "who": "you", "text": "Understand Connects: every proposal costs Connects. Buy them only when a proposal needs them; the agent shows the cost and never spends them."}
+      ],
+      "notes": [
+        "The radar never spends Connects and never submits proposals.",
+        "Client red flags specific to Upwork: payment not verified, zero total spend, rating below 4."
+      ]
+    },
+    {
+      "id": "djinni",
+      "name": "Djinni",
+      "url": "https://djinni.co",
+      "domains": ["djinni.co"],
+      "radar": "connector",
+      "steps": [
+        {"id": "account", "who": "you", "text": "Create the candidate account and accept the terms."},
+        {"id": "profile", "who": "agent", "text": "Fill position, skills, experience and the 'looking for' text in your focus order; mark part-time or freelance and remote."},
+        {"id": "rate", "who": "agent", "text": "Set salary expectations from your floor rate (hourly floor x hours, or the monthly figure you choose)."},
+        {"id": "cv", "who": "agent", "text": "Prepare the CV from your own facts; you approve the upload."},
+        {"id": "visibility", "who": "you", "text": "Turn the profile on and choose which companies must not see it."},
+        {"id": "subscriptions", "who": "agent", "text": "Create job subscriptions per focus area; you approve each one."}
+      ],
+      "notes": [
+        "Recruiters write through the Djinni inbox; the inbound watcher reads it.",
+        "Replying with a CV shares your contacts with the recruiter."
+      ]
+    },
+    {
+      "id": "contra",
+      "name": "Contra",
+      "url": "https://contra.com",
+      "domains": ["contra.com"],
+      "radar": "connector-or-browser",
+      "steps": [
+        {"id": "account", "who": "you", "text": "Create the account and accept the terms."},
+        {"id": "headline", "who": "agent", "text": "Write the headline and bio in your focus order."},
+        {"id": "services", "who": "agent", "text": "Add 3-5 services with scope, price and a cover image each."},
+        {"id": "portfolio", "who": "agent", "text": "Add portfolio projects from your shared portfolio set, each with a cover image."},
+        {"id": "verify", "who": "you", "text": "Start ID verification early: it can take up to 3 days and payouts wait for it."},
+        {"id": "payouts", "who": "you", "text": "Add the payout method."}
+      ],
+      "notes": ["Covers for services and projects come from the portfolio skill."]
+    },
+    {
+      "id": "toptal",
+      "name": "Toptal",
+      "url": "https://www.toptal.com",
+      "domains": ["toptal.com", "toptal.io"],
+      "radar": "none",
+      "steps": [
+        {"id": "apply", "who": "you", "text": "Submit the application; the agent drafts the answers in your focus order."},
+        {"id": "interview", "who": "you", "text": "Stage 1: screening interview (communication and English). The agent prepares talking points."},
+        {"id": "algorithm-test", "who": "you", "text": "Stage 2: timed algorithm test. The agent prepares a practice plan; you take the test alone."},
+        {"id": "tech-interview", "who": "you", "text": "Stage 3: live technical interview."},
+        {"id": "test-project", "who": "you", "text": "Stage 4: test project. The agent may help plan; the work you hand in is yours."}
+      ],
+      "notes": ["Each stage opens only after the previous one passes. Toptal matches you to clients, so the radar has nothing to search here."]
+    },
+    {
+      "id": "freelancehunt",
+      "name": "Freelancehunt",
+      "url": "https://freelancehunt.com",
+      "domains": ["freelancehunt.com"],
+      "radar": "public-feed",
+      "steps": [
+        {"id": "account", "who": "you", "text": "Create the freelancer account and accept the terms."},
+        {"id": "profile", "who": "agent", "text": "Fill skills, categories, rate and the profile text in your focus order."},
+        {"id": "portfolio", "who": "agent", "text": "Add portfolio projects from your shared portfolio set."},
+        {"id": "safe", "who": "agent", "text": "Read how escrow 'Safe' payments work; prefer Safe with new clients."},
+        {"id": "api-token", "who": "you", "text": "Optional: create an API token in the settings. There is no connector for it; keep the token out of chat and out of any repository."}
+      ],
+      "notes": ["The public project feed is readable without signing in; the radar reads it."]
+    },
+    {
+      "id": "ateam",
+      "name": "A.Team",
+      "url": "https://www.a.team",
+      "domains": ["a.team"],
+      "radar": "after-approval",
+      "steps": [
+        {"id": "account", "who": "you", "text": "Create the account and accept the terms."},
+        {"id": "projects", "who": "agent", "text": "Add projects and rate each skill 1-5."},
+        {"id": "current-job", "who": "agent", "text": "Add the current job, marked as present."},
+        {"id": "availability", "who": "agent", "text": "Set availability (hours per week) and interview slots."},
+        {"id": "submit-review", "who": "you", "text": "Submit the profile for review. Review takes up to 2 weeks, then an interview."},
+        {"id": "interview", "who": "you", "text": "Attend the interview."}
+      ],
+      "notes": ["Missions are offered by A.Team after approval; the radar adds A.Team only then."]
+    },
+    {
+      "id": "arc",
+      "name": "Arc.dev",
+      "url": "https://arc.dev",
+      "domains": ["arc.dev"],
+      "radar": "after-approval",
+      "steps": [
+        {"id": "account", "who": "you", "text": "Create the account and accept the terms."},
+        {"id": "import", "who": "agent", "text": "Import the profile from LinkedIn or your resume, then fix what the parser got wrong."},
+        {"id": "note", "who": "agent", "text": "Write the additional note in your focus order."},
+        {"id": "projects", "who": "agent", "text": "Add projects."},
+        {"id": "personal", "who": "agent", "text": "Fill personal details, including desired annual salary and available hours; you confirm the figures."},
+        {"id": "vetting", "who": "you", "text": "Apply for the separate Arc vetting."},
+        {"id": "job-board", "who": "agent", "text": "After approval, add the Arc job board to the radar platforms."}
+      ],
+      "notes": ["The job board opens only after vetting."]
+    }
+  ]
+}

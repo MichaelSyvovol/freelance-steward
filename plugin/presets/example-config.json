@@ -1,0 +1,19 @@
+{
+  "_comment": "Example: an AI automation + QA engineer who also does some game development, working part-time from Ukraine. Replace every value during onboarding.",
+  "skills": [
+    {"name": "AI automation", "keywords": ["ai automation", "llm", "ai agent", "claude", "openai", "chatgpt", "n8n", "zapier", "make.com", "rag", "chatbot", "workflow automation", "mcp"]},
+    {"name": "QA / test automation", "keywords": ["qa", "test automation", "playwright", "selenium", "pytest", "cypress", "quality assurance", "testing"]},
+    {"name": "Game development", "keywords": ["gamedev", "game development", "unity", "unreal"]}
+  ],
+  "floor_rate_usd": 45,
+  "max_hours_week": 10,
+  "hard_skip_hours": 30,
+  "engagement": ["part-time", "fixed", "hourly", "audit"],
+  "region": "Ukraine",
+  "certs_held": [],
+  "timezone": "Europe/Kyiv",
+  "radar_times": ["09:47", "12:47", "15:47", "18:47", "21:47"],
+  "inbound_times": ["10:17", "15:17", "20:17"],
+  "platforms": ["upwork", "djinni", "contra", "freelancehunt"],
+  "style_file": ""
+}
